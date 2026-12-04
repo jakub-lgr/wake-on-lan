@@ -1,0 +1,65 @@
+# Builds WakeOnLAN.exe and publishes it as a GitHub Release.
+#
+# Start it either way:
+#   - On GitHub: Actions -> Release -> Run workflow, enter a version like 0.1.0
+#   - From git:  git tag v0.1.0  then  git push origin v0.1.0
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, e.g. 0.1.0"
+        required: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Work out the version
+        id: ver
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch") { $env:INPUT_VERSION } else { $env:GITHUB_REF_NAME }
+          $v = $v.Trim().TrimStart("v")
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 0.1.0, got '$v'" }
+          gh release view "v$v" 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release v$v already exists" }
+          $global:LASTEXITCODE = 0
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Stamp the version into the app
+        shell: pwsh
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $cargo = Get-Content src-tauri/Cargo.toml -Raw
+          $cargo = $cargo -replace '(?m)^version = "0\.0\.0"', "version = `"$v`""
+          Set-Content src-tauri/Cargo.toml $cargo -NoNewline
+          $conf = Get-Content src-tauri/tauri.conf.json -Raw
+          $conf = $conf -replace '"version": "0\.0\.0"', "`"version`": `"$v`""
+          Set-Content src-tauri/tauri.conf.json $conf -NoNewline
+          Select-String -Path src-tauri/Cargo.toml, src-tauri/tauri.conf.json -Pattern '^version|"version"'
+
+      - name: Build
+        shell: pwsh
+        env:
+          WOL_RELEASE: "1"   # turns on automatic updates in the app
+        run: ./build.ps1 -OutDir dist
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v${{ steps.ver.outputs.version }}"
+          gh release create $tag dist/WakeOnLAN.exe --target $env:GITHUB_SHA --title $tag --generate-notes

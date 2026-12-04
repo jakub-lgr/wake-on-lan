@@ -1,0 +1,16 @@
+# Build tools and output
+src-tauri/target/
+src-tauri/gen/
+dist/
+
+# Local test copy of the app, with its own data
+testing/
+
+# Data, browser-engine files and update leftovers, wherever the app runs from
+wol_devices.json
+wol_settings.json
+wol_history.json
+webview/
+WakeOnLAN.exe
+WakeOnLAN.exe.new
+WakeOnLAN.exe.old

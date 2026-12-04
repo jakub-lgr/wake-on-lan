@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wake-on-LAN</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="menubar" id="menubar"></nav>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <h2 id="form-title"></h2>
+        <label class="toggle"><input type="checkbox" id="f-adv"><span data-t="advanced"></span></label>
+      </div>
+      <form id="form" class="form" autocomplete="off">
+        <label><span data-t="f_name"></span><input id="f-name"></label>
+        <label><span data-t="f_ip"></span><input id="f-ip" data-tp="ph_ip" spellcheck="false"></label>
+        <label><span data-t="f_mac"></span>
+          <span class="with-btn">
+            <input id="f-mac" placeholder="AA:BB:CC:DD:EE:FF" spellcheck="false">
+            <button type="button" id="b-findmac" data-t="b_findmac" data-tt="findmac_tip"></button>
+          </span>
+        </label>
+        <div class="adv" id="adv" hidden>
+          <label class="narrow"><span data-t="f_icon"></span><select id="f-icon"></select></label>
+          <label><span data-t="f_group"></span><input id="f-group" list="groups" data-tp="ph_group"></label>
+          <label><span data-t="f_bcast"></span><input id="f-bcast" data-tp="ph_auto" spellcheck="false"></label>
+          <label class="narrow"><span data-t="f_port"></span><input id="f-port" placeholder="9" inputmode="numeric"></label>
+          <label class="narrow"><span data-t="f_check"></span><input id="f-check" data-tp="ph_auto" inputmode="numeric"></label>
+          <label class="narrow"><span data-t="f_rdp"></span><input id="f-rdp" placeholder="3389" inputmode="numeric"></label>
+          <label class="mid"><span data-t="f_secureon"></span><input id="f-secureon" data-tp="ph_secureon" spellcheck="false"></label>
+          <label class="mid"><span data-t="f_ssh_user"></span><input id="f-ssh-user" data-tp="ph_ssh_user" spellcheck="false"></label>
+          <div class="checks">
+            <span data-t="f_actions"></span>
+            <label><input type="checkbox" id="f-act-share"><span data-t="ctx_share"></span></label>
+            <label><input type="checkbox" id="f-act-web"><span data-t="ctx_web"></span></label>
+            <label><input type="checkbox" id="f-act-ssh"><span data-t="ctx_ssh"></span></label>
+          </div>
+          <p class="hint" data-t="hint_adv"></p>
+        </div>
+        <datalist id="groups"></datalist>
+        <button type="submit" hidden></button>
+      </form>
+      <div class="buttons">
+        <button id="b-new" data-t="b_new"></button>
+        <button id="b-save" data-t="b_save"></button>
+        <button id="b-delete" data-t="b_delete"></button>
+        <span class="spacer"></span>
+        <button id="b-check" data-t="b_check"></button>
+        <button id="b-rdp" data-t="b_rdp"></button>
+        <button id="b-wake" class="primary" data-t="b_wake"></button>
+      </div>
+    </section>
+
+    <section class="card list-card">
+      <div class="list-tools">
+        <input id="search" type="search" data-tp="ph_search" spellcheck="false">
+        <button id="b-scan" data-t="b_scan"></button>
+      </div>
+      <div class="table-wrap">
+        <table id="devices">
+          <thead>
+            <tr>
+              <th data-sort="state" data-t="col_state"></th>
+              <th data-sort="name" data-t="col_name"></th>
+              <th data-sort="ip" data-t="col_ip"></th>
+              <th data-sort="mac" data-t="col_mac"></th>
+              <th data-sort="seen" data-t="col_seen"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty" id="empty"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status"></span>
+    <span id="folder-note" class="folder-note"></span>
+  </footer>
+
+  <div id="ctx" class="menu-items ctx" hidden></div>
+  <div id="overlay" class="overlay" hidden></div>
+
+  <script src="util.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
