@@ -8,10 +8,10 @@ const USER_RE = /^[A-Za-z0-9._][A-Za-z0-9._-]*$/;
 /** Connect options in the right-click menu (besides Remote Desktop, which is always there). */
 const ACTIONS = ["share", "web", "ssh"];
 
-/** Device icons: key -> emoji. */
+/** Device icons: key -> icon name in src/icons.js. */
 const ICONS = {
-  pc: "🖥️", laptop: "💻", server: "🗄️", nas: "💾", printer: "🖨️",
-  router: "📡", camera: "📷", phone: "📱", tv: "📺", other: "🔌",
+  pc: "monitor", laptop: "laptop", server: "server", nas: "hard-drive", printer: "printer",
+  router: "router", camera: "camera", phone: "smartphone", tv: "tv", other: "plug",
 };
 
 const HISTORY_MAX = 500;

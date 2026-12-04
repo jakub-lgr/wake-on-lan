@@ -92,6 +92,7 @@ During development you can also run `cargo run --manifest-path src-tauri\Cargo.t
 | `src/app.js` | UI logic: menu, devices, waking, dialogs, schedules, history, diagnostics, updates |
 | `src/util.js` | helpers without UI (validation, CSV, schedules), shared with the tests |
 | `src/i18n.js` | translations |
+| `src/icons.js` | line icons (Lucide, ISC license), embedded so the app works offline |
 | `src-tauri/src/main.rs` | app start-up and the commands the UI calls |
 | `src-tauri/src/network.rs` | magic packets, status checks, MAC lookup and network scan |
 | `src-tauri/src/notify.rs` | Windows notifications |

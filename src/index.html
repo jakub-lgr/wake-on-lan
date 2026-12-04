@@ -45,20 +45,20 @@
         <button type="submit" hidden></button>
       </form>
       <div class="buttons">
-        <button id="b-new" data-t="b_new"></button>
+        <button id="b-new" data-t="b_new" data-icon="plus"></button>
         <button id="b-save" data-t="b_save"></button>
         <button id="b-delete" data-t="b_delete"></button>
         <span class="spacer"></span>
-        <button id="b-check" data-t="b_check"></button>
-        <button id="b-rdp" data-t="b_rdp"></button>
-        <button id="b-wake" class="primary" data-t="b_wake"></button>
+        <button id="b-check" data-t="b_check" data-icon="refresh"></button>
+        <button id="b-rdp" data-t="b_rdp" data-icon="screen-share"></button>
+        <button id="b-wake" class="primary" data-t="b_wake" data-icon="power"></button>
       </div>
     </section>
 
     <section class="card list-card">
       <div class="list-tools">
-        <input id="search" type="search" data-tp="ph_search" spellcheck="false">
-        <button id="b-scan" data-t="b_scan"></button>
+        <span class="search" id="search-box"><input id="search" type="search" data-tp="ph_search" spellcheck="false"></span>
+        <button id="b-scan" data-t="b_scan" data-icon="radar"></button>
       </div>
       <div class="table-wrap">
         <table id="devices">
@@ -79,7 +79,7 @@
   </main>
 
   <footer class="statusbar">
-    <span id="status"></span>
+    <span class="status-main"><span id="status-led" class="led" hidden></span><span id="status"></span></span>
     <span id="folder-note" class="folder-note"></span>
   </footer>
 
@@ -87,6 +87,7 @@
   <div id="overlay" class="overlay" hidden></div>
 
   <script src="util.js"></script>
+  <script src="icons.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>

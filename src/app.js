@@ -70,11 +70,15 @@ function versionLabel() {
 
 // ================= rendering =================
 function render() {
-  document.querySelectorAll("[data-t]").forEach((n) => (n.textContent = t(n.dataset.t)));
+  document.querySelectorAll("[data-t]").forEach((n) => {
+    n.textContent = t(n.dataset.t);
+    if (n.dataset.icon) n.prepend(icon(n.dataset.icon));
+  });
+  if (!$("#search-box > .ic")) $("#search-box").prepend(icon("search"));
   document.querySelectorAll("[data-tp]").forEach((n) => (n.placeholder = t(n.dataset.tp)));
   document.querySelectorAll("[data-tt]").forEach((n) => (n.title = t(n.dataset.tt)));
-  $("#f-icon").replaceChildren(...Object.entries(ICONS).map(([key, emoji]) =>
-    el("option", { value: key, textContent: `${emoji}  ${t(`icon_${key}`)}` })));
+  $("#f-icon").replaceChildren(...Object.keys(ICONS).map((key) =>
+    el("option", { value: key, textContent: t(`icon_${key}`) })));
   if (byId(app.selected)) $("#f-icon").value = byId(app.selected).icon;
   renderMenu();
   renderForm();
@@ -227,21 +231,27 @@ function renderDevices() {
 
 function groupRow(name, members) {
   const running = members.filter((d) => stateOf(d) === "online").length;
-  const wakeAll = el("button", { className: "small", textContent: t("b_wake_group") });
+  const wakeAll = el("button", { className: "small quiet", textContent: t("b_wake_group") });
+  wakeAll.prepend(icon("power"));
   wakeAll.addEventListener("click", (e) => { e.stopPropagation(); wakeGroup(name); });
+  // One LED per device, like the front panel of a switch.
+  const panel = el("span", { className: "panel" }, ...members.map((d) => el("span", { className: `led ${stateOf(d)}`, title: d.name })));
   return el("tr", { className: "group-row" },
     el("td", { colSpan: 5 },
-      el("span", { className: "group-name", textContent: name || t("no_group") }),
-      el("span", { className: "group-count", textContent: t("group_count", { running, total: members.length }) }),
-      wakeAll));
+      el("span", { className: "group-head" },
+        el("span", { className: "group-name", textContent: name || t("no_group") }),
+        panel,
+        el("span", { className: "group-count", textContent: t("group_count", { running, total: members.length }) }),
+        el("span", { className: "spacer" }),
+        wakeAll)));
 }
 
 function deviceRow(d) {
   const state = stateOf(d);
-  const name = el("td", {}, el("span", { className: "icon", textContent: ICONS[d.icon] }), d.name);
-  if (d.notify) name.append(el("span", { className: "bell", textContent: " 🔔", title: t("ctx_notify") }));
+  const name = el("td", {}, el("span", { className: "name" }, icon(ICONS[d.icon]), d.name));
+  if (d.notify) name.firstChild.append(el("span", { className: "bell", title: t("ctx_notify") }, icon("bell")));
   const row = el("tr", { className: d.id === app.selected ? "selected" : "" },
-    el("td", {}, el("span", { className: `state ${state}`, textContent: t(`st_${state}`) })),
+    el("td", {}, el("span", { className: `state ${state}` }, el("span", { className: `led ${state}` }), t(`st_${state}`))),
     name,
     el("td", { className: "mono", textContent: d.ip }),
     el("td", { className: "mono", textContent: d.mac }),
@@ -253,8 +263,11 @@ function deviceRow(d) {
   return row;
 }
 
-function setStatus(text) {
+/** tone: "online" (green LED), "offline" (dark LED) or "waking" (blinking), none = no LED. */
+function setStatus(text, tone) {
   $("#status").textContent = text;
+  $("#status-led").hidden = !tone;
+  $("#status-led").className = `led ${tone || ""}`;
 }
 
 // ================= right-click menu =================
@@ -555,7 +568,7 @@ async function checkOne(d) {
   if (!app.waking.has(d.id)) app.states[d.id] = online ? "online" : "offline";
   if (online) d.last_seen = Date.now();
   renderDevices();
-  setStatus(t(online ? "is_online" : "is_offline", { name: d.name }));
+  setStatus(t(online ? "is_online" : "is_offline", { name: d.name }), online ? "online" : "offline");
 }
 
 function notify(title, body) {
@@ -599,7 +612,7 @@ async function wakeDevice(d, via = "manual") {
 
     app.states[d.id] = "waking";
     renderDevices();
-    setStatus(t("sent_wait", { name: d.name }));
+    setStatus(t("sent_wait", { name: d.name }), "waking");
 
     const start = Date.now();
     while ((Date.now() - start) / 1000 < WAKE_TIMEOUT_S) {
@@ -608,17 +621,17 @@ async function wakeDevice(d, via = "manual") {
         app.states[d.id] = "online";
         const saved = byId(d.id);
         if (saved) saved.last_seen = Date.now();
-        setStatus(t("woke", { name: d.name, secs }));
+        setStatus(t("woke", { name: d.name, secs }), "online");
         log("ok", secs);
-        if (!document.hasFocus() || d.notify) notify(t("notify_title"), t("woke", { name: d.name, secs }).replace(/^\S+\s/, ""));
+        if (!document.hasFocus() || d.notify) notify(t("notify_title"), t("woke", { name: d.name, secs }));
         return;
       }
       const elapsed = Math.round((Date.now() - start) / 1000);
-      setStatus(t("waiting", { name: d.name, elapsed, total: WAKE_TIMEOUT_S }));
+      setStatus(t("waiting", { name: d.name, elapsed, total: WAKE_TIMEOUT_S }), "waking");
       await new Promise((r) => setTimeout(r, WAKE_POLL_MS));
     }
     app.states[d.id] = "offline";
-    setStatus(t("timeout", { name: d.name, secs: WAKE_TIMEOUT_S }));
+    setStatus(t("timeout", { name: d.name, secs: WAKE_TIMEOUT_S }), "offline");
     log("timeout", WAKE_TIMEOUT_S);
   } finally {
     app.waking.delete(d.id);
@@ -751,8 +764,8 @@ function openSchedules() {
   const list = app.settings.schedules.map((s) => ({ ...s, days: [...s.days] }));
   const rows = el("div", { className: "list-box" });
   const targets = [
-    ...app.devices.map((d) => [`device:${d.id}`, `${ICONS[d.icon]} ${d.name}`]),
-    ...[...new Set(app.devices.map((d) => d.group))].sort().map((g) => [`group:${g}`, `👥 ${t("sched_group", { name: g || t("no_group") })}`]),
+    ...app.devices.map((d) => [`device:${d.id}`, d.name]),
+    ...[...new Set(app.devices.map((d) => d.group))].sort().map((g) => [`group:${g}`, t("sched_group", { name: g || t("no_group") })]),
   ];
   // Monday first; JavaScript numbers the days from Sunday = 0.
   const dayOrder = [1, 2, 3, 4, 5, 6, 0];
